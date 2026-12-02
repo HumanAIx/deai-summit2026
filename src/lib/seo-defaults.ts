@@ -15,6 +15,7 @@ export const SEO_DEFAULTS = {
 export const PAGE_TITLES: Record<string, string> = {
   home: SEO_DEFAULTS.defaultTitle,
   speakers: `Speakers - ${SEO_DEFAULTS.siteName}`,
+  gallery: `Gallery - ${SEO_DEFAULTS.siteName}`,
   team: `Team - ${SEO_DEFAULTS.siteName}`,
   companies: `Companies - ${SEO_DEFAULTS.siteName}`,
   sponsors: `Sponsors & Partners - ${SEO_DEFAULTS.siteName}`,
@@ -33,6 +34,7 @@ export const PAGE_TITLES: Record<string, string> = {
 export const PAGE_DESCRIPTIONS: Record<string, string> = {
   home: SEO_DEFAULTS.defaultDescription,
   speakers: 'Meet the leading voices at DeAI Summit 2026. Speakers from frontier AI, decentralized systems, policy, and academia.',
+  gallery: 'Photographs from DeAI Summit — the rooms, the stage, and the conversations.',
   team: 'Meet the team behind DeAI Summit 2026.',
   companies: 'Companies participating in DeAI Summit 2026.',
   sponsors: 'Sponsors and partners of DeAI Summit 2026.',
@@ -51,6 +53,7 @@ export const PAGE_DESCRIPTIONS: Record<string, string> = {
 export const PAGE_CANONICALS: Record<string, string> = {
   home: '/',
   speakers: '/speakers',
+  gallery: '/gallery',
   team: '/team',
   companies: '/companies',
   sponsors: '/partners',
