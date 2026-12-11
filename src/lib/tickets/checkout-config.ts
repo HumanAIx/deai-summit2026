@@ -19,5 +19,7 @@ export function configOf({ checkout }: { checkout: CheckoutBlock }): CheckoutCon
     detailsLater: checkout.detailsLater === true,
     holdMinutes: checkout.holdMinutes,
     contact: checkout.contact ?? "off",
+    // The box sits under the phone: no phone asked, or no wording, means no box.
+    smsConsent: checkout.smsConsent?.on && (checkout.contact ?? "off") !== "off" && checkout.smsConsent.wording.trim() ? checkout.smsConsent : { on: false, wording: "" },
   };
 }

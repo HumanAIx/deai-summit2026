@@ -20,6 +20,8 @@ export interface CheckoutConfig {
   holdMinutes?: number | undefined;
   /** Whether the buyer's phone and address are asked (ep-api API-267). Absent = off: the checkout renders and sends exactly as before. */
   contact?: ContactMode | undefined;
+  /** The SMS tick box under the buyer's phone (ep-api SMS consent). Absent = no box. */
+  smsConsent?: { on: boolean; wording: string } | undefined;
 }
 
 /** `checkout.contact` of the catalogue answer. */
