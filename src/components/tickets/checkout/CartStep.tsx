@@ -161,7 +161,12 @@ export function CartStep(props: CartStepProps) {
   const countries = useMemo(() => countryOptions({ locale }), [locale]);
   // Phone and address of the buyer: asked only when the site turned them on (absent on an older API = off).
   const contact = config.contact ?? "off";
-  const schema = useMemo(() => buildCartSchema({ termsRequired: config.questions.terms, questions: config.extraQuestions, contact }), [config.questions.terms, config.extraQuestions, contact]);
+  // SMS consent plan C2: the tick box under the phone (never shown without the phone field).
+  const smsConsent = contact !== "off" && config.smsConsent?.on ? config.smsConsent : null;
+  const schema = useMemo(
+    () => buildCartSchema({ termsRequired: config.questions.terms, questions: config.extraQuestions, contact, smsConsentOn: smsConsent !== null }),
+    [config.questions.terms, config.extraQuestions, contact, smsConsent],
+  );
   const {
     register,
     handleSubmit,
@@ -232,6 +237,8 @@ export function CartStep(props: CartStepProps) {
       heardFromText: heardFromOptions && submitted.heardFrom === "other" ? submitted.heardFromText : "",
       // Contact details of a site that does not ask for them are never kept, so they cannot reach the order.
       ...(contact === "off" ? { phone: "", buyerStreet: "", buyerPostalCode: "", buyerCity: "", buyerCountryCode: "" } : {}),
+      // A tick for a box the site does not show is never kept.
+      smsConsent: smsConsent !== null && submitted.smsConsent,
       holders: submitted.holders.slice(0, slots.length).map((holder) => ({ ...holder, sameAddress: canShareAddress && holder.sameAddress })),
     }),
   );
@@ -283,6 +290,12 @@ export function CartStep(props: CartStepProps) {
                 <div className="grid grid-cols-2 items-start gap-x-3.5 gap-y-3 sm:grid-cols-6">
                   <div className={span.half}>
                     <TextField variant="checkout" id={`${uid}-buyer-phone`} label={t("details.phone")} error={message("phone")} registration={register("phone")} type="tel" inputMode="tel" autoComplete="tel" />
+                    {smsConsent ? (
+                      <label htmlFor={`${uid}-buyer-sms`} className="mt-2 flex cursor-pointer items-start gap-2.5 text-[13.5px] leading-snug">
+                        <input id={`${uid}-buyer-sms`} type="checkbox" aria-labelledby={`${uid}-buyer-sms-label`} className={`${TK_CHECKBOX} mt-0.5`} {...register("smsConsent", { deps: ["phone"] })} />
+                        <span id={`${uid}-buyer-sms-label`}>{smsConsent.wording}</span>
+                      </label>
+                    ) : null}
                   </div>
                   <div className={span.half}>
                     <TextField variant="checkout" id={`${uid}-buyer-street`} label={t("details.street")} error={message("buyerStreet")} registration={register("buyerStreet")} autoComplete="address-line1" />

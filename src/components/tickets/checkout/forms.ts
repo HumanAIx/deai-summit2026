@@ -8,7 +8,7 @@ import type { ContactMode } from "./types";
  * them to `tickets.checkout.validation.*` in the visitor's language (WCAG 3.3.1 / 3.3.3). Limits mirror ep-api's
  * `createOrderBodySchema`, so a value that passes here is never refused there for its shape.
  */
-export type ValidationToken = "required" | "email" | "tooLong" | "terms" | "vat" | "phone";
+export type ValidationToken = "required" | "email" | "tooLong" | "terms" | "vat" | "phone" | "smsPhone";
 
 export interface DetailsValues {
   name: string;
@@ -30,6 +30,8 @@ export interface DetailsValues {
   buyerPostalCode: string;
   buyerCity: string;
   buyerCountryCode: string;
+  /** The SMS tick box (only when the site shows it: `checkout.smsConsent.on`). Never ticked by default. */
+  smsConsent: boolean;
 }
 
 export const EMPTY_DETAILS: DetailsValues = {
@@ -50,6 +52,7 @@ export const EMPTY_DETAILS: DetailsValues = {
   buyerPostalCode: "",
   buyerCity: "",
   buyerCountryCode: "",
+  smsConsent: false,
 };
 
 /** A VAT number as ep-api stores it: no spaces, dots or dashes, upper case. */
@@ -78,6 +81,7 @@ const detailsShape = {
   buyerPostalCode: z.string().trim().max(20, "tooLong"),
   buyerCity: z.string().trim().max(120, "tooLong"),
   buyerCountryCode: z.string().trim(),
+  smsConsent: z.boolean(),
 };
 
 /** The buyer's address fields that must all be present once any is (and always when contact is required). */
@@ -88,10 +92,12 @@ export function hasBuyerAddress({ values }: { values: Pick<DetailsValues, "buyer
   return Boolean(values.buyerStreet?.trim() && values.buyerCity?.trim() && values.buyerCountryCode?.trim());
 }
 
-function checkContact({ values, context, contact }: { values: DetailsValues; context: z.RefinementCtx; contact: ContactMode }) {
+function checkContact({ values, context, contact, smsConsentOn }: { values: DetailsValues; context: z.RefinementCtx; contact: ContactMode; smsConsentOn: boolean }) {
   if (contact === "off") return;
   const phone = String(values.phone ?? "").trim();
   if (contact === "required" && !phone) context.addIssue({ code: "custom", path: ["phone"], message: "required" });
+  // SMS consent decision 7: a tick needs a phone, and the error shows on the phone field.
+  else if (!phone && smsConsentOn && values.smsConsent) context.addIssue({ code: "custom", path: ["phone"], message: "smsPhone" });
   else if (phone && phone.length < 5) context.addIssue({ code: "custom", path: ["phone"], message: "phone" });
   const touched = [values.buyerStreet, values.buyerPostalCode, values.buyerCity, values.buyerCountryCode].some((value) => String(value ?? "").trim() !== "");
   if (contact === "required" || touched) {
@@ -101,9 +107,9 @@ function checkContact({ values, context, contact }: { values: DetailsValues; con
   }
 }
 
-function checkDetails({ values, context, termsRequired, contact }: { values: DetailsValues; context: z.RefinementCtx; termsRequired: boolean; contact: ContactMode }) {
+function checkDetails({ values, context, termsRequired, contact, smsConsentOn }: { values: DetailsValues; context: z.RefinementCtx; termsRequired: boolean; contact: ContactMode; smsConsentOn: boolean }) {
   if (termsRequired && !values.acceptTerms) context.addIssue({ code: "custom", path: ["acceptTerms"], message: "terms" });
-  checkContact({ values, context, contact });
+  checkContact({ values, context, contact, smsConsentOn });
   if (!values.invoice) return;
   for (const field of ["companyName", "street", "city", "countryCode"] as const) {
     if (!values[field]) context.addIssue({ code: "custom", path: [field], message: "required" });
@@ -151,8 +157,8 @@ function holderSchema({ questions }: { questions: ExtraQuestions }) {
  * one holder per ticket. Company and job title are optional; dietary needs and T-shirt size are required when asked
  * (their selects have no empty choice that means "none": "No dietary needs" is its own option). Limits mirror ep-api.
  */
-export function buildCartSchema({ termsRequired, questions, contact = "off" }: { termsRequired: boolean; questions: ExtraQuestions; contact?: ContactMode }) {
-  return z.object({ ...detailsShape, holders: z.array(holderSchema({ questions })) }).superRefine((values, context) => checkDetails({ values, context, termsRequired, contact }), {
+export function buildCartSchema({ termsRequired, questions, contact = "off", smsConsentOn = false }: { termsRequired: boolean; questions: ExtraQuestions; contact?: ContactMode; smsConsentOn?: boolean }) {
+  return z.object({ ...detailsShape, holders: z.array(holderSchema({ questions })) }).superRefine((values, context) => checkDetails({ values, context, termsRequired, contact, smsConsentOn }), {
     // Also when another field failed: one press of the button shows every missing field at once (terms, invoice too).
     when: (payload) => typeof payload.value === "object" && payload.value !== null,
   });

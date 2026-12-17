@@ -224,6 +224,8 @@ export function TicketCheckout({ types: allTypes, config, linkToken, offerToken,
         name: details.name.trim(),
         email: details.email.trim(),
         ...(contactOn && phone ? { phone } : {}),
+        // SMS consent plan C2: sent only when the box was shown and ticked, and there is a phone to text.
+        ...(contactOn && phone && config.smsConsent?.on && details.smsConsent ? { smsMarketingConsent: true } : {}),
         ...(address
           ? {
               address: {

@@ -598,7 +598,8 @@
         "tooLong": "This is too long.",
         "terms": "Please accept the terms to continue.",
         "vat": "Enter a valid VAT number (letters and digits only).",
-        "phone": "Enter a phone number of 5 to 40 characters."
+        "phone": "Enter a phone number of 5 to 40 characters.",
+        "smsPhone": "Add a phone number to get texts."
       },
       "expired": {
         "heading": "Your reservation expired",

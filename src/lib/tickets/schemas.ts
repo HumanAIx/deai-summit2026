@@ -328,6 +328,8 @@ export const checkoutBlockSchema = z.object({
   ticketPagesUrl: nullableString.optional(),
   /** Whether the checkout asks for the buyer's phone and address (ep-api API-267): off / optional / required. Absent (older API) or unknown = off. */
   contact: z.enum(["off", "optional", "required"]).optional().catch(undefined),
+  /** The SMS tick box under the buyer's phone (ep-api SMS consent plan C2). Absent on an older API = no box. */
+  smsConsent: z.object({ on: z.boolean(), wording: z.string().max(1000) }).optional().catch(undefined),
 });
 export type CheckoutBlock = z.infer<typeof checkoutBlockSchema>;
 
@@ -487,6 +489,8 @@ export const createOrderBodySchema = z.object({
     email: emailField,
     /** Only when the site asks for contact details (`checkout.contact`): 5-40 characters. */
     phone: z.string().trim().min(5).max(40).optional(),
+    /** The buyer ticked the SMS box (ep-api SMS consent plan C2); ep-api needs a phone with it. */
+    smsMarketingConsent: z.boolean().optional(),
     address: z
       .object({
         street: text(200),
