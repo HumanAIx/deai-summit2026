@@ -292,7 +292,7 @@ export function CartStep(props: CartStepProps) {
                     <TextField variant="checkout" id={`${uid}-buyer-phone`} label={t("details.phone")} error={message("phone")} registration={register("phone")} type="tel" inputMode="tel" autoComplete="tel" />
                     {smsConsent ? (
                       <label htmlFor={`${uid}-buyer-sms`} className="mt-2 flex cursor-pointer items-start gap-2.5 text-[13.5px] leading-snug">
-                        <input id={`${uid}-buyer-sms`} type="checkbox" aria-labelledby={`${uid}-buyer-sms-label`} className={`${TK_CHECKBOX} mt-0.5`} {...register("smsConsent")} />
+                        <input id={`${uid}-buyer-sms`} type="checkbox" aria-labelledby={`${uid}-buyer-sms-label`} className={`${TK_CHECKBOX} mt-0.5`} {...register("smsConsent", { deps: ["phone"] })} />
                         <span id={`${uid}-buyer-sms-label`}>{smsConsent.wording}</span>
                       </label>
                     ) : null}

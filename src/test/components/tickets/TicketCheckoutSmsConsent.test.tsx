@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { addTickets, config, fillDetails, fillHolder, installFakeApi, typeA, waitForQuote, type FakeApi } from "../../helpers/checkout-harness";
-import { fireEvent, render, screen } from "../../test-utils";
+import { fireEvent, render, screen, waitFor } from "../../test-utils";
 import type { CheckoutConfig } from "../../../components/tickets/checkout/types";
 
 // SMS consent plan 2, C2b (docs/plans/sms-consent-2-checkout.md): the SMS tick box under the buyer's phone on DeAI's own checkout.
@@ -85,5 +85,18 @@ describe("SMS tick box (DeAI checkout)", () => {
     expect(await screen.findByText("Add a phone number to get texts.")).toBeInTheDocument();
     expect(phone()).toHaveAttribute("aria-invalid", "true");
     expect(api.callsTo("/api/tickets/orders")).toHaveLength(0);
+  });
+
+  it("unticked again after that error: the phone error goes away and the order can be made", async () => {
+    mount(withSms());
+    await reachContinue();
+    fireEvent.click(box() as HTMLElement);
+    submit();
+    await screen.findByText("Add a phone number to get texts.");
+    fireEvent.click(box() as HTMLElement);
+    await waitFor(() => expect(screen.queryByText("Add a phone number to get texts.")).not.toBeInTheDocument());
+    submit();
+    await screen.findByTestId("payment-element");
+    expect(buyer()).not.toHaveProperty("smsMarketingConsent");
   });
 });
